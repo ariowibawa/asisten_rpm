@@ -33,6 +33,8 @@ export interface StudentCharacteristics {
   jumlahPesertaDidik: number;
   tingkatPerkembanganKognitif: string;
   gayaBelajarDominan: string;
+  identifikasiMurid?: string;
+  karakteristikMateri?: string;
   kebutuhanKhusus?: string;
   kondisiSosialEkonomi?: string;
 }

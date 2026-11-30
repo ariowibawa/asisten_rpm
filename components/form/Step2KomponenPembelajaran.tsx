@@ -30,9 +30,10 @@ export default function Step2KomponenPembelajaran({
   const [isLoadingCP, setIsLoadingCP] = useState(false);
   const [cpError, setCPError] = useState<string | null>(null);
   const [cpSource, setCPSource] = useState<{ label: string; warning?: string; documents: { title: string; url: string }[] } | null>(null);
-  const [showManualCPEntry, setShowManualCPEntry] = useState(false);
   const [manualCPInput, setManualCPInput] = useState('');
-  const { canUseAI, isExhausted, formattedResetTime } = useQuota();
+  const [manualCPKode, setManualCPKode] = useState('CP Manual');
+  const [editingCPId, setEditingCPId] = useState<string | null>(null);
+  const { isExhausted, formattedResetTime } = useQuota();
 
   const handleChange = (field: keyof LearningComponents, value: string) => {
     onChange({ ...data, [field]: value });
@@ -56,7 +57,7 @@ export default function Step2KomponenPembelajaran({
       });
 
       if (result.success) {
-        onCPChange(result.recommendations);
+        onCPChange([...cpList, ...result.recommendations.filter(recommendation => !cpList.some(cp => cp.id === recommendation.id))]);
         setCPSource({ label: result.sourceLabel, warning: result.warning, documents: result.sourceDocuments });
       } else {
         // Handle error with user-friendly message
@@ -80,31 +81,26 @@ export default function Step2KomponenPembelajaran({
       return;
     }
 
-    // Parse manual CP input - each line is a CP
-    const lines = manualCPInput.split('\n').filter(line => line.trim());
-    const newCPs: CapaianPembelajaran[] = lines.map((line, index) => ({
-      id: `cp-manual-${Date.now()}-${index}`,
-      kode: `CP Manual`,
-      deskripsi: line.trim(),
+    const newCP: CapaianPembelajaran = {
+      id: `cp-manual-${Date.now()}`,
+      kode: manualCPKode.trim() || 'CP Manual',
+      deskripsi: manualCPInput.trim(),
       fase: 'Fase',
       mataPelajaran: guru.mataPelajaran,
       tingkatKelas: guru.tingkatKelas,
-    }));
+    };
 
-    onCPChange([...cpList, ...newCPs]);
-    setManualCPInput('');
-    setShowManualCPEntry(false);
-    setCPError(null);
-  };
-
-  const handleCancelManualEntry = () => {
-    setShowManualCPEntry(false);
+    onCPChange([...cpList, newCP]);
     setManualCPInput('');
     setCPError(null);
   };
 
   const handleRemoveCP = (cpId: string) => {
     onCPChange(cpList.filter(cp => cp.id !== cpId));
+  };
+
+  const handleEditCP = (cpId: string, field: 'kode' | 'deskripsi', value: string) => {
+    onCPChange(cpList.map(cp => cp.id === cpId ? { ...cp, [field]: value } : cp));
   };
 
   const metodeOptions = METODE_PEMBELAJARAN.map((method) => ({
@@ -138,11 +134,15 @@ export default function Step2KomponenPembelajaran({
             isLoading={isLoadingCP}
             variant="outline"
             size="sm"
-            disabled={!canUseAI}
           >
-            {isLoadingCP ? 'Mengambil...' : isExhausted ? `Rekomendasi CP (Reset: ${formattedResetTime})` : 'Dapatkan Rekomendasi CP'}
+            {isLoadingCP ? 'Mengambil...' : 'Dapatkan Rekomendasi CP'}
           </Button>
         </div>
+        {isExhausted && (
+          <p className="mt-2 text-xs text-gray-600">
+            Kuota AI habis hingga {formattedResetTime}. Rekomendasi CP dari data contoh lokal tetap tersedia.
+          </p>
+        )}
 
         {cpSource && (
           <div className={`mt-3 rounded-lg border p-3 ${cpSource.documents.length ? 'border-green-200 bg-green-50' : 'border-amber-300 bg-amber-50'}`}>
@@ -159,40 +159,31 @@ export default function Step2KomponenPembelajaran({
         {cpError && (
           <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
             <p className="text-sm text-red-600">{cpError}</p>
-            {(cpError.includes('error') || cpError.includes('kesalahan') || cpError.includes('gagal')) && !showManualCPEntry && (
-              <button
-                type="button"
-                onClick={() => setShowManualCPEntry(true)}
-                className="mt-2 text-sm text-indigo-600 hover:text-indigo-800 underline"
-              >
-                Klik di sini untuk input manual CP
-              </button>
-            )}
           </div>
         )}
 
-        {showManualCPEntry && (
-          <div className="mt-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-            <h4 className="font-medium text-gray-900 mb-2">Input CP Manual</h4>
-            <p className="text-sm text-gray-600 mb-3">
-              Masukkan deskripsi Capaian Pembelajaran (satu per baris):
-            </p>
-            <Textarea
-              value={manualCPInput}
-              onChange={(e) => setManualCPInput(e.target.value)}
-              placeholder="Contoh:&#10;Membandingkan dan mengurutkan berbagai jenis bilangan bulat&#10;Melakukan operasi hitung dengan memperhatikan sifat-sifatnya"
-              rows={4}
-            />
-            <div className="flex gap-2 mt-3">
-              <Button onClick={handleManualCPEntry} size="sm">
-                Tambah CP
-              </Button>
-              <Button onClick={handleCancelManualEntry} variant="outline" size="sm">
-                Batal
-              </Button>
-            </div>
+        <div className="mt-4 rounded-lg border border-indigo-200 bg-white p-4">
+          <h4 className="font-medium text-gray-900 mb-2">Isi CP secara manual</h4>
+          <label htmlFor="manual-cp-code" className="mb-1 block text-sm font-medium text-gray-700">Kode CP</label>
+          <input
+            id="manual-cp-code"
+            value={manualCPKode}
+            onChange={(e) => setManualCPKode(e.target.value)}
+            placeholder="Contoh: CP 1"
+            className="mb-3 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          />
+          <Textarea
+            id="manual-cp-description"
+            label="Deskripsi CP"
+            value={manualCPInput}
+            onChange={(e) => setManualCPInput(e.target.value)}
+            placeholder="Tuliskan capaian pembelajaran di sini"
+            rows={3}
+          />
+          <Button onClick={handleManualCPEntry} size="sm" className="mt-3" disabled={!manualCPInput.trim()}>
+            Tambah CP
+          </Button>
           </div>
-        )}
 
         {cpList.length > 0 && (
           <div className="mt-4 space-y-2">
@@ -205,10 +196,21 @@ export default function Step2KomponenPembelajaran({
                   key={cp.id}
                   className="flex items-center justify-between bg-white p-3 rounded-lg border border-indigo-200"
                 >
-                  <div>
-                    <span className="font-medium text-indigo-700">{cp.kode}</span>
-                    <p className="text-sm text-gray-600 mt-1">{cp.deskripsi}</p>
+                  <div className="min-w-0 flex-1">
+                    {editingCPId === cp.id ? (
+                      <div className="space-y-2 pr-3">
+                        <input aria-label={`Kode ${cp.kode}`} value={cp.kode} onChange={(e) => handleEditCP(cp.id, 'kode', e.target.value)} className="w-full rounded border border-gray-300 px-2 py-1 text-sm font-medium" />
+                        <Textarea aria-label={`Deskripsi ${cp.kode}`} value={cp.deskripsi} onChange={(e) => handleEditCP(cp.id, 'deskripsi', e.target.value)} rows={3} />
+                        <button type="button" onClick={() => setEditingCPId(null)} className="text-sm text-indigo-700 underline">Selesai mengedit</button>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="font-medium text-indigo-700">{cp.kode}</span>
+                        <p className="text-sm text-gray-600 mt-1">{cp.deskripsi}</p>
+                      </>
+                    )}
                   </div>
+                  <button type="button" onClick={() => setEditingCPId(editingCPId === cp.id ? null : cp.id)} className="mr-2 text-sm text-indigo-600 hover:text-indigo-800">{editingCPId === cp.id ? 'Tutup' : 'Edit'}</button>
                   <button
                     type="button"
                     onClick={() => handleRemoveCP(cp.id)}

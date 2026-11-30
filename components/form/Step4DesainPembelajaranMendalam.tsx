@@ -28,6 +28,17 @@ export default function Step4DesainPembelajaranMendalam({ data, onChange, errors
 
   return (
     <div className="space-y-6">
+      <button type="button" onClick={() => onChange({
+        ...data,
+        strategiPembelajaranMendalam: data.strategiPembelajaranMendalam || 'Murid memahami konsep melalui eksplorasi masalah kontekstual, mengaplikasikan pengetahuan dalam kolaborasi, lalu merefleksikan proses dan hasil belajarnya.',
+        habilidadesBerpikirTingkatTinggi: data.habilidadesBerpikirTingkatTinggi || 'Berpikir Kritis',
+        pembelajaranDiferensiasi: data.pembelajaranDiferensiasi || 'Sediakan pilihan tingkat tantangan dan dukungan bertahap sesuai kesiapan murid; beri pilihan cara menyampaikan hasil belajar.',
+        penilaianAutentik: data.penilaianAutentik || 'Proyek',
+        refleksiPembelajaran: data.refleksiPembelajaran || 'Murid menuliskan hal yang dipahami, strategi yang berhasil, dan pertanyaan yang masih dimiliki. Guru menggunakan refleksi untuk merancang tindak lanjut.',
+      })} className="w-full rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-left text-sm font-semibold text-indigo-800 hover:bg-indigo-100">
+        ✨ Isi rekomendasi desain pembelajaran otomatis
+        <span className="mt-1 block font-normal text-indigo-700">Mengisi kolom yang masih kosong dengan rancangan Memahami, Mengaplikasi, dan Merefleksi.</span>
+      </button>
       {/* Pengantar tentang Pembelajaran Mendalam */}
       <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
         <h3 className="font-semibold text-indigo-900 mb-2">

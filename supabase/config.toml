@@ -1,0 +1,2 @@
+[functions.cp-recommend]
+verify_jwt = false

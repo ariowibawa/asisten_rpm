@@ -565,6 +565,13 @@ function generateKarakteristikPesertaDidikSection(karakteristik: StudentCharacte
     },
   ];
 
+  if (karakteristik.identifikasiMurid) {
+    items.push({ label: 'Identifikasi Murid', value: karakteristik.identifikasiMurid, type: 'text' });
+  }
+  if (karakteristik.karakteristikMateri) {
+    items.push({ label: 'Karakteristik Materi', value: karakteristik.karakteristikMateri, type: 'text' });
+  }
+
   if (karakteristik.kebutuhanKhusus) {
     items.push({ 
       label: 'Kebutuhan Khusus', 

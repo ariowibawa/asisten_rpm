@@ -61,7 +61,7 @@ export async function queryOfficialCP(input: {
   const phase = 'D';
   const query = [input.mataPelajaran, `Fase ${phase}`, `kelas ${input.tingkatKelas}`, input.keyword].filter(Boolean).join(' ');
   const headers = new Headers({ 'Content-Type': 'application/json', 'Accept': 'application/json' });
-  if (config.apiKey) headers.set('Authorization', `Bearer ${config.apiKey}`);
+  if (config.apiKey) headers.set('x-rag-api-key', config.apiKey);
 
   const response = await fetch(endpoint, {
     method: 'POST',

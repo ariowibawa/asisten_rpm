@@ -358,6 +358,48 @@ export default function FormWizard({ onComplete }: FormWizardProps) {
     }
   }, [toast]);
 
+  const handleQuickExample = useCallback((subject: string) => {
+    const examples: Record<string, Partial<FormData>> = {
+      'Matematika': {
+        guru: { ...initialFormData.guru, mataPelajaran: 'Matematika', tingkatKelas: 7 },
+        komponen: { tujuanPembelajaran: 'Peserta didik mampu membandingkan dan melakukan operasi bilangan bulat dalam konteks kehidupan sehari-hari.', materiPembelajaran: 'Bilangan bulat, garis bilangan, operasi penjumlahan dan pengurangan', metodePembelajaran: 'Problem-Based Learning (PBL)', mediaPembelajaran: 'Bahan Manipulatif', sumberBelajar: 'Buku Paket' },
+      },
+      'IPA': {
+        guru: { ...initialFormData.guru, mataPelajaran: 'IPA', tingkatKelas: 7 },
+        komponen: { tujuanPembelajaran: 'Peserta didik mampu menjelaskan interaksi makhluk hidup dengan lingkungannya melalui pengamatan.', materiPembelajaran: 'Ekosistem, komponen biotik dan abiotik, rantai makanan', metodePembelajaran: 'Inquiry', mediaPembelajaran: 'Simulasi/Animasi', sumberBelajar: 'Buku Paket' },
+      },
+      'Bahasa Indonesia': {
+        guru: { ...initialFormData.guru, mataPelajaran: 'Bahasa Indonesia', tingkatKelas: 7 },
+        komponen: { tujuanPembelajaran: 'Peserta didik mampu mengidentifikasi informasi dan menyajikan kembali isi teks deskripsi secara runtut.', materiPembelajaran: 'Teks deskripsi, gagasan utama, kosakata konkret, struktur teks', metodePembelajaran: 'Cooperative Learning', mediaPembelajaran: 'Lembar Kerja Peserta Didik (LKPD)', sumberBelajar: 'Buku Paket' },
+      },
+    };
+    const sample = examples[subject];
+    if (!sample) return;
+    const next = {
+      ...initialFormData,
+      ...sample,
+      karakteristik: { ...initialFormData.karakteristik, jumlahPesertaDidik: 32, tingkatPerkembanganKognitif: 'Formal Operational (Usia 11+ tahun)', gayaBelajarDominan: 'Multimodal' },
+      desain: { strategiPembelajaranMendalam: 'Murid memahami konsep melalui eksplorasi masalah kontekstual, bekerja sama, lalu merefleksikan strategi dan hasil belajarnya.', habilidadesBerpikirTingkatTinggi: 'Berpikir Kritis', pembelajaranDiferensiasi: 'Sediakan pilihan tingkat tantangan dan dukungan visual atau contoh bertahap sesuai kesiapan murid.', penilaianAutentik: 'Proyek', refleksiPembelajaran: 'Murid menuliskan hal yang dipahami, strategi yang berhasil, dan pertanyaan yang masih dimiliki.' },
+    } as FormData;
+    setFormData(next);
+    formDataRef.current = next;
+    saveFormData(next);
+    setErrors({});
+    setIsDirty(true);
+    setLastSaved(new Date());
+    toast.info(`Contoh ${subject} sudah dimasukkan. Lengkapi identitas sekolah sebelum generate.`, { title: 'Contoh Form Siap' });
+  }, [toast]);
+
+  const handleClearForm = useCallback(() => {
+    setFormData(initialFormData);
+    formDataRef.current = initialFormData;
+    setErrors({});
+    setIsDirty(false);
+    clearFormData();
+    setLastSaved(null);
+    toast.info('Semua isian formulir sudah dikosongkan.', { title: 'Formulir Dikosongkan' });
+  }, [toast]);
+
   const handleGenerationSuccess = useCallback(() => {
     setShowGenerationModal(false);
     setIsGenerationSuccess(false);
@@ -400,6 +442,20 @@ export default function FormWizard({ onComplete }: FormWizardProps) {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
+      <div className="rounded-xl border border-indigo-100 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-semibold text-gray-900">Mulai lebih cepat</h2>
+            <p className="text-sm text-gray-600">Masukkan contoh untuk disesuaikan, atau kosongkan seluruh isian.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {['Matematika', 'IPA', 'Bahasa Indonesia'].map(subject => (
+              <Button key={subject} type="button" variant="outline" size="sm" onClick={() => handleQuickExample(subject)}>Contoh {subject}</Button>
+            ))}
+            <Button type="button" variant="ghost" size="sm" onClick={handleClearForm}>Kosongkan Form</Button>
+          </div>
+        </div>
+      </div>
       {/* Bagian 1: Identitas Guru */}
       <section 
         id="section-guru" 
